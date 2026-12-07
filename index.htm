@@ -1,65 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Interactive Physics Simulation Lab</title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3f7">
+  <title>Physics Lab · Motion Sandbox</title>
   <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
 </head>
 <body>
-  <div id="container">
-    <h1>Interactive Physics Simulation Lab (Forces and Motion)</h1>
-      <p>The Interactive Physics Simulation Lab is a browser‑based tool that demonstrates how forces and motion work in real time. It allows users to add objects, adjust their mass and friction, toggle gravity, and apply external forces. The canvas visualizes each object’s movement with trails, velocity vectors, and force arrows, making the physics concepts easy to see. A control panel provides sliders and buttons for experimentation, while an info panel shows detailed properties of the selected object. At the end of a run, a summary section presents conclusions for each object, including position, velocity, acceleration, and distance traveled.</p>
-    <div id="controls">
-       <h3>you can control the simulation using the buttons below here</h3>
-      <button id="startBtn">Start</button>
-      <button id="pauseBtn">Pause</button>
-      <button id="resetBtn">Reset</button>
-      <button id="newObjBtn">Add Object</button>
-
-      <h3>Objects</h3>
-      <select id="objectSelect"></select>
-
-      <label>Mass:
-        <input type="range" id="massInput" min="0.5" max="10" step="0.1" value="1">
-        <span id="massValue">1.0</span>
-      </label>
-
-      <label>Friction (damping):
-        <input type="range" id="frictionInput" min="0" max="1" step="0.01" value="0.1">
-        <span id="frictionValue">0.10</span>
-      </label>
-
-      <label>
-        <input type="checkbox" id="gravityToggle" checked> Gravity
-      </label>
-
-      <h3>Apply Force (N)</h3>
-      <label>X:
-        <input type="range" id="forceX" min="-500" max="500" step="10" value="0">
-        <span id="forceXValue">0</span>
-      </label>
-      <label>Y:
-        <input type="range" id="forceY" min="-500" max="500" step="10" value="0">
-        <span id="forceYValue">0</span>
-      </label>
-      <button id="applyForceBtn">Apply Force</button>
-
-      <h3>Object Info</h3>
-      <pre id="objectInfo">No object selected</pre>
+  <header class="topbar">
+    <div class="shell brand"><span class="brand-icon" aria-hidden="true"></span> Physics Lab <span class="brand-divider"></span><span class="brand-detail">Mechanics</span></div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div><h1>Motion Sandbox</h1><p>Apply forces and see how objects move.</p></div>
+      <div class="transport" aria-label="Simulation controls">
+        <button id="resetBtn" type="button"><span aria-hidden="true">↺</span> Reset</button>
+        <button id="pauseBtn" type="button"><span class="pause-icon" aria-hidden="true"></span> Pause</button>
+        <button id="startBtn" class="primary" type="button"><span class="play-icon" aria-hidden="true"></span> Run simulation</button>
+      </div>
     </div>
-
-    <div id="canvasWrapper">
-      <canvas id="glCanvas" width="800" height="600"></canvas>
-      <div id="labelOverlay"></div>
+    <div class="workspace">
+      <section class="card field" aria-labelledby="fieldTitle">
+        <div class="card-header">
+          <div><h2 id="fieldTitle">Simulation field</h2><p>Select an object on the field to inspect it.</p></div>
+          <span id="status" role="status" class="status">Paused</span>
+        </div>
+        <div id="canvasWrapper">
+          <canvas id="glCanvas" width="960" height="540" aria-label="Simulation field. Use the object selector to select with a keyboard."></canvas>
+          <div class="axes" aria-hidden="true">↳ <span>x / y</span></div>
+        </div>
+        <div class="field-footer">
+          <div class="legend"><span><i class="trail-key"></i>Trail</span><span><i class="velocity-key"></i>Velocity</span><span><i class="force-key"></i>Force</span></div>
+          <output id="objectCount"></output>
+        </div>
+        <div class="readings" aria-label="Selected object measurements">
+          <div><span>Position · px</span><span class="measurement" id="positionReading">—</span></div>
+          <div><span>Velocity · px/s</span><span class="measurement" id="velocityReading">—</span></div>
+          <div><span>Acceleration · px/s²</span><span class="measurement" id="accelerationReading">—</span></div>
+        </div>
+      </section>
+      <aside class="card inspector" aria-labelledby="inspectorTitle">
+        <div class="card-header"><h2 id="inspectorTitle">Experiment controls</h2></div>
+        <div class="group">
+          <div class="label-row"><label for="objectSelect">Selected object</label><button id="newObjBtn" class="small" type="button">＋ Add object</button></div>
+          <select id="objectSelect"></select>
+          <div class="label-row"><label for="massInput">Mass</label><output id="massValue" for="massInput">1.0 kg</output></div>
+          <input type="range" id="massInput" min="0.5" max="10" step="0.1" value="1">
+        </div>
+        <div class="group">
+          <h3>Environment</h3>
+          <label class="switch-row"><span>Gravity</span><input type="checkbox" id="gravityToggle" checked></label>
+          <div class="label-row"><label for="frictionInput">Friction</label><output id="frictionValue" for="frictionInput">0.10</output></div>
+          <input type="range" id="frictionInput" min="0" max="1" step="0.01" value="0.1">
+        </div>
+        <div class="group">
+          <h3>Applied force</h3>
+          <div class="label-row"><label for="forceX">Horizontal (X)</label><output id="forceXValue" for="forceX">0 N</output></div>
+          <input type="range" id="forceX" min="-500" max="500" step="10" value="0">
+          <div class="label-row"><label for="forceY">Vertical (Y)</label><output id="forceYValue" for="forceY">0 N</output></div>
+          <input type="range" id="forceY" min="-500" max="500" step="10" value="0">
+          <button id="applyForceBtn" class="apply" type="button">Apply force <span class="arrow-icon" aria-hidden="true"></span></button>
+          <p id="forceFeedback" class="feedback" role="status"></p>
+        </div>
+      </aside>
     </div>
-
-    <div id="summary"></div>
-
-  </div>
-
-  <!-- <script src="state.js"></script> -->
-  <script src="main.js"></script>
+    <section class="card summary" aria-labelledby="summaryTitle">
+      <div class="card-header"><h2 id="summaryTitle">Simulation summary</h2></div>
+      <div id="summary"><p>Run and pause the simulation to record a snapshot.</p></div>
+    </section>
+  </main>
 </body>
 </html>

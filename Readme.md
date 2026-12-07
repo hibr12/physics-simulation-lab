@@ -50,7 +50,7 @@ a = \frac{F}{m}
 
 ##  Getting Started
 1. Clone or download the project.
-2. Open `index.html` in any modern browser.
+2. Open `index.htm` in any modern browser.
 3. Use the control panel to:
    - Start, pause, or reset the simulation.
    - Add new objects.
